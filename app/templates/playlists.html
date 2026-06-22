@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <h2>Create playlist</h2>
+  <form method="post" action="{{ url_for('playlists.create') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Name <input name="name" required></label>
+    <label>Description <textarea name="description"></textarea></label>
+    <button>Create</button>
+  </form>
+</section>
+<section class="grid">
+  <div><h2>Your playlists</h2>{% for p in owned %}<p><a href="{{ url_for('playlists.detail', playlist_id=p.id) }}">{{ p.name }}</a></p>{% else %}<p>No owned playlists yet.</p>{% endfor %}</div>
+  <div><h2>Shared with you</h2>{% for p in shared %}<p><a href="{{ url_for('playlists.detail', playlist_id=p.id) }}">{{ p.name }}</a> by {{ p.owner.display_name }}</p>{% else %}<p>No shared playlists yet.</p>{% endfor %}</div>
+</section>
+{% endblock %}

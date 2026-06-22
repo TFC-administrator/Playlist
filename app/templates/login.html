@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <h2>Login</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username <input name="username" required autofocus></label>
+    <label>Password <input name="password" type="password"></label>
+    <button>Login</button>
+  </form>
+  <p class="hint">LDAP is used unless development login mode is enabled.</p>
+</section>
+{% endblock %}
