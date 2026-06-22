@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <h2>{{ playlist.name }}</h2>
+  <p>{{ playlist.description }}</p>
+  <p class="hint">Permission: {{ permission }}</p>
+  {% if embed_url %}
+    <div class="player"><iframe src="{{ embed_url }}" title="YouTube playlist" allowfullscreen></iframe></div>
+    <p><a href="{{ launch_url }}" target="_blank" rel="noopener">Open on YouTube</a></p>
+  {% else %}<p>This playlist is empty. Add a YouTube URL to start playback.</p>{% endif %}
+</section>
+{% if permission == 'owner' %}
+<section class="card"><h3>Edit playlist</h3><form method="post" action="{{ url_for('playlists.update', playlist_id=playlist.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Name <input name="name" value="{{ playlist.name }}" required></label><label>Description <textarea name="description">{{ playlist.description }}</textarea></label><button>Save</button></form><form method="post" action="{{ url_for('playlists.delete', playlist_id=playlist.id) }}" onsubmit="return confirm('Delete this playlist?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Delete playlist</button></form></section>
+{% endif %}
+{% if permission in ['owner','edit'] %}
+<section class="card"><h3>Add video</h3><form method="post" action="{{ url_for('playlists.add', playlist_id=playlist.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>YouTube URL <input name="youtube_url" placeholder="https://youtu.be/..." required></label><button>Add</button></form></section>
+{% endif %}
+<section class="card"><h3>Videos</h3><ol>{% for item in playlist.items %}<li><code>{{ item.video_id }}</code>{% if permission in ['owner','edit'] %}<form class="inline" method="post" action="{{ url_for('playlists.reorder', playlist_id=playlist.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="item_id" value="{{ item.id }}"><button name="direction" value="up">↑</button><button name="direction" value="down">↓</button></form><form class="inline" method="post" action="{{ url_for('playlists.delete_item', playlist_id=playlist.id, item_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Remove</button></form>{% endif %}</li>{% else %}<li>No videos.</li>{% endfor %}</ol></section>
+{% if permission == 'owner' %}
+<section class="card"><h3>Sharing</h3><form method="post" action="{{ url_for('playlists.share', playlist_id=playlist.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Username <input name="username" list="users" required></label><datalist id="users">{% for user in users %}<option value="{{ user.username }}">{% endfor %}</datalist><label>Permission <select name="permission"><option value="view">view</option><option value="edit">edit</option></select></label><button>Share</button></form><ul>{% for share in playlist.shares %}<li>{{ share.user.username }}: {{ share.permission }} <form class="inline" method="post" action="{{ url_for('playlists.unshare', playlist_id=playlist.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="user_id" value="{{ share.user_id }}"><button>Unshare</button></form></li>{% else %}<li>Not shared.</li>{% endfor %}</ul></section>
+{% endif %}
+{% endblock %}
